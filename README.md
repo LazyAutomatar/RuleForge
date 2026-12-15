@@ -1,3 +1,5 @@
+<img src="assets/app.png" alt="RuleForge" width="80">
+
 # RuleForge · Firewall Policy Studio
 
 Compile bulk firewall policy spreadsheets or existing configurations into dependency-ordered **FortiOS CLI** (`.conf`) or **Palo Alto Networks PAN-OS** (`.set`) scripts completely offline. Validate addresses, services, NAT translations, and shadowed rules before deployment, then export candidate configurations and audit reports for peer review.
