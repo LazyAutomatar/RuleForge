@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.0] - 2026-12-15
+
+A review release: config import, PAN-OS output and the command-line tool no longer produce wrong rules without a word.
+
+### Fixed
+
+- Config import: a FortiOS deny policy without a `set action` line (FortiOS leaves the default out of backups) was imported as accept. It is now deny.
+- Config import: a FortiOS service that limits source ports, a PAN-OS rule with several applications, and a PAN-OS source NAT rule that matches no security rule by name are now noted instead of silently narrowed or dropped. A PAN-OS service with several ports is imported as a service group.
+- PAN-OS: HTTP and HTTPS compile to `service-http` and `service-https`; SSH and DNS become custom services. PING compiles to the `ping` application. Output never references a FortiOS-only service name.
+- PAN-OS: a policy that targets a VIP gets an address object for the VIP's public IP, so the rule commits.
+- PAN-OS: source NAT uses the interface you set (new **SNAT interface** field, or `--snat-interface`). Without one it warns and writes an obvious placeholder instead of the invalid `interface any`.
+- PAN-OS: names longer than 63 characters or with characters PAN-OS rejects are errors (your names) or are shortened consistently (generated names). Wildcard FQDN objects are errors. The `any` zone is written as the keyword.
+- A Source or Destination list that includes any (`10.0.0.6, 0.0.0.0/0`) compiles to any, with a warning naming the redundant entries.
+- Objects named like firewall built-ins (`all`, `HTTPS`, `SSH`...) with a non-standard value are errors, because they would redefine the firewall's own object.
+- Service-group members resolve to named custom services (`App-8080`) instead of being read as ports.
+- A name with spaces (`Web Server`) is matched as written; an undefined name with spaces is an error instead of a silent reference.
+- An address and a VIP with the same name, a groups row without a name, and a negative port (`TCP_-5`) are errors.
+- New warnings: host bits in a subnet (`10.0.0.5/24`), a bare port that inherits the protocol before it (`UDP_53, 443`), a trailing `/` read as a host, and names that differ only by letter case.
+- Shadowed-rule checks cover any zones, any addresses and ALL, and ignore the order zones are listed in.
+- A service-group CSV dropped on the window or given to the CLI is recognised as services, not address groups.
+- CLI: `--groups`, `--services` and `--vips` were ignored when the main input was not a policies CSV, and the run still exited 0. Every option is now read, and two files for one table is a usage error.
+- CLI: a failed compile no longer leaves you guessing about the output file; output is written only on success. `import-cli` removes CSVs left by an earlier import, `samples` writes all four tables, `--device-group " shared"` targets the shared scope, and diagnostics stay readable when redirected.
+- Updater: the download must match the manifest's size, the installer is re-checked just before it runs, encoded paths are rejected, stable installs are not offered prereleases, and a download can be cancelled.
+- Every page is usable down to the minimum window size; the CSV editor and the diagnostics list no longer collapse.
+- Release scripts: `publish-all.ps1` no longer lists packages from an earlier build in `checksums.sha256`, and `prepare-release.ps1` updates every version field.
+
+### Changed
+
+- Buttons and menus use sentence case (**Compile configuration**), text uses one type scale, and About shows the version once.
+- Settings and About no longer claim releases are signed or the app is fully air-gapped: it checks GitHub for updates, which are verified by SHA-256.
+
+---
+
 ## [1.0.1] - 2026-12-14
 
 The first 1.x release. It was published for a short time as v0.4.1; the contents are the same.

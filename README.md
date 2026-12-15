@@ -4,7 +4,7 @@
 
 Compile bulk firewall policy spreadsheets or existing configurations into dependency-ordered **FortiOS CLI** (`.conf`) or **Palo Alto Networks PAN-OS** (`.set`) scripts completely offline. Validate addresses, services, NAT translations, and shadowed rules before deployment, then export candidate configurations and audit reports for peer review.
 
-[![Version](https://img.shields.io/badge/version-1.0.1-0078D4.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-0078D4.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-555555.svg)](#download)
 [![Runtime](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/)
 [![License](https://img.shields.io/badge/license-Freeware%20EULA-brightgreen.svg)](LICENSE.md)
@@ -35,7 +35,13 @@ Compile bulk firewall policy spreadsheets or existing configurations into depend
 <a id="changelog"></a>
 
 > [!NOTE]
-> **What's New in v1.0.1**
+> **What's New in v1.1.0**
+> - **No silent wrong rules:** an imported FortiOS deny stays deny, PAN-OS output only references objects that exist, and source NAT uses the interface you set (new **SNAT interface** field).
+> - **Stricter checks:** redefined built-ins (`all`, `HTTPS`), negative ports and undefined names with spaces are errors; host bits, inherited protocols and shadowing by any rules are flagged.
+> - **Command-line parity:** every table option is read, and a failed compile never leaves a stale output file.
+> - **Safer updates:** size and hash checked again before the installer runs, and downloads can be cancelled.
+>
+> **v1.0.1**
 > - **Safer output:** `ICMP 8`, `GRE 47`, a blank Action and bad ports inside service groups are now errors. They used to compile to the wrong rule.
 > - **Better config import:** every port range is kept, named PAN-OS port forwards keep their port, and a multi-line comment no longer cuts a policy short.
 > - **Steadier layout:** About and Reference fill the window like the other pages.
@@ -45,7 +51,7 @@ Compile bulk firewall policy spreadsheets or existing configurations into depend
 > - **Zones your way:** Several zones per rule, an **Other zones** mapping (`DMZ=port3; GUEST=port4`) and IPv6 policies on FortiOS.
 > - **No more silent mistakes:** Empty IDs, duplicate names, shifted rows and mixed IPv4/IPv6 are errors that name the row, column and value. Double-click one in **Review** to jump to it.
 > - **Smoother workflow:** Drag and drop files, a prompt before replacing your tables, remembered settings, and notes on anything a config backup could not import.
-> - **New home:** The repository is now [LazyAutomatar/RuleForge](https://github.com/LazyAutomatar/RuleForge); old links redirect.
+> - **New home:** The repository is now [LazyAutomatar/RuleForge](https://github.com/LazyAutomatar/RuleForge).
 > - [View complete changes in the Changelog](CHANGELOG.md)
 
 ---
@@ -115,7 +121,7 @@ Use **Load sample CSVs** in a fresh workspace to follow this walkthrough using s
 
 ### 1. Choose the target and check the policy
 
-In **Inputs**, select **Fortinet FortiOS**. Set **LAN Zone** (`IT LAN`) and **WAN Zone** (`WAN Zone`) to match the target device interfaces. In **Policies**, locate row `10` (`Standard_Outbound`):
+In **Inputs**, select **Fortinet FortiOS**. Set **LAN zone** (`IT LAN`) and **WAN zone** (`WAN Zone`) to match the target device interfaces. In **Policies**, locate row `10` (`Standard_Outbound`):
 
 ```csv
 10,Standard_Outbound,LAN,WAN,10.0.0.0/8,0.0.0.0/0,"TCP_80, TCP_443, UDP_53",accept,Standard internet access,,,,,enable
@@ -143,7 +149,7 @@ Each input tab is optional—compile standalone address objects, address groups,
 
 ### 3. Confirm compiler parameters
 
-Open **Settings** to review bare-port protocol expansion (`Both TCP and UDP`, `TCP Only`, `UDP Only`, or `Reject`), `_REV` numeric ID allocation, theme mode, and display scaling.
+Open **Settings** to review bare-port protocol expansion (`Both TCP and UDP`, `TCP only`, `UDP only`, or `Reject`), `_REV` numeric ID allocation, theme mode, and display scaling.
 
 <details>
 <summary><b>View Settings parameters screen</b></summary>
@@ -154,7 +160,7 @@ Open **Settings** to review bare-port protocol expansion (`Both TCP and UDP`, `T
 
 ### 4. Compile and resolve row errors
 
-Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or click **Compile Configuration** to open **Review**. If a row contains an invalid port, octet, CIDR prefix, or cyclic group reference, the **Errors** filter pinpoints the exact CSV row and **Edit source** jumps directly back to the offending line.
+Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> or click **Compile configuration** to open **Review**. If a row contains an invalid port, octet, CIDR prefix, or cyclic group reference, the **Errors** filter pinpoints the exact CSV row and **Edit source** jumps directly back to the offending line.
 
 <details>
 <summary><b>View error filtering and Edit source row selection</b></summary>
@@ -197,7 +203,7 @@ Click **View CLI output →** (or **CLI output** in the navigation pane), press 
 | :--- | :--- | :--- |
 | **FortiOS Candidate** | **CLI output → Export .conf…** | `firewall_rules_compiled.conf` in dependency order (`address` → `address6` → `addrgrp` → `vip` → `service custom` → `service group` → `policy`). |
 | **PAN-OS Candidate** | Select **Palo Alto Networks**, compile, **Export .set…** | `paloalto_rules_compiled.set` scoped standalone, `shared`, or to a named **Panorama DG**. |
-| **Diagnostics Audit CSV** | **Review → Export Audit CSV…** | `ruleforge_diagnostics_audit.csv` containing all error and warning findings for change-control review. |
+| **Diagnostics Audit CSV** | **Review → Export audit CSV…** | `ruleforge_diagnostics_audit.csv` containing all error and warning findings for change-control review. |
 
 ---
 
@@ -292,6 +298,7 @@ RuleForge.Cli.exe templates starter-csv
 | :--- | :--- |
 | `--platform`, `-p` | `FortiOS` (default) or `PaloAlto` |
 | `--device-group`, `-dg` | Device-group name, `shared`, or empty for standalone |
+| `--snat-interface` | PAN-OS egress interface for source NAT rules, for example `ethernet1/1` |
 | `--groups`, `--services`, `--vips` | Paths to optional CSV inputs |
 | `--policies` | Policy CSV when positional input is another table |
 | `--lan`, `--wan` | Zone aliases (default `IT LAN` and `WAN Zone`) |
@@ -308,7 +315,7 @@ Exit codes: `0` on success (including warnings), `1` on validation or file error
 
 ## Review changes before upgrading
 
-Open **About → Release history** to read installed release notes offline. RuleForge also checks for a newer release a few seconds after startup; when one exists, an **Update** pill appears in the title bar. Select it, or choose **Check for Updates** on the About page, to read the release notes first. **Review Update** opens a confirmation step, and **Download & Install Update** downloads the installer from the official GitHub release, verifies its SHA-256 digest and Windows executable header, then closes RuleForge and upgrades it silently before relaunching. Nothing is downloaded or installed until you confirm. On macOS and Linux the app shows the same notice and release notes, and you download the new package from the release page.
+Open **About → Release history** to read installed release notes offline. RuleForge also checks for a newer release a few seconds after startup; when one exists, an **Update** pill appears in the title bar. Select it, or choose **Check for updates** on the About page, to read the release notes first. **Review update** opens a confirmation step, and **Download and install update** downloads the installer from the official GitHub release, verifies its SHA-256 digest and Windows executable header, then closes RuleForge and upgrades it silently before relaunching. Nothing is downloaded or installed until you confirm, and **Cancel download** stops a download in progress. On macOS and Linux the app shows the same notice and release notes, and you download the new package from the release page.
 
 The check uses a single small manifest file, so it works behind most proxies and never sends your CSVs, configuration, or diagnostics anywhere. On an air-gapped workstation the check fails quietly and the app keeps working.
 
