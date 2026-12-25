@@ -4,7 +4,7 @@
 
 Compile bulk firewall policy spreadsheets or existing configurations into dependency-ordered **FortiOS CLI** (`.conf`) or **Palo Alto Networks PAN-OS** (`.set`) scripts completely offline. Validate addresses, services, NAT translations, and shadowed rules before deployment, then export candidate configurations and audit reports for peer review.
 
-[![Version](https://img.shields.io/badge/version-1.1.0-0078D4.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-0078D4.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-555555.svg)](#download)
 [![Runtime](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/)
 [![License](https://img.shields.io/badge/license-Freeware%20EULA-brightgreen.svg)](LICENSE.md)
@@ -35,7 +35,12 @@ Compile bulk firewall policy spreadsheets or existing configurations into depend
 <a id="changelog"></a>
 
 > [!NOTE]
-> **What's New in v1.1.0**
+> **What's New in v1.2.0**
+> - **Tidier window:** the menu button sits in the title bar, and the Palo Alto fields stay together on one row at the default window size.
+> - **Linux without root:** `./install.sh` installs for your own user, updates that copy later and never touches your settings. If 1.1.0 is installed with `sudo`, see [Install on Linux](#install-on-linux) first.
+> - **Secrets in comments:** config import now also masks forms such as `passphrase=...`, `pre-shared-key: ...` and `api_key=...`, which 1.1.0 left readable.
+>
+> **v1.1.0**
 > - **No silent wrong rules:** an imported FortiOS deny stays deny, PAN-OS output only references objects that exist, and source NAT uses the interface you set (new **SNAT interface** field).
 > - **Stricter checks:** redefined built-ins (`all`, `HTTPS`), negative ports and undefined names with spaces are errors; host bits, inherited protocols and shadowing by any rules are flagged.
 > - **Command-line parity:** every table option is read, and a failed compile never leaves a stale output file.
@@ -82,10 +87,27 @@ Choose the package for your workstation. Every package bundles the .NET 8 runtim
 | **Windows** | x64 (Portable) | [`RuleForge-win-x64.zip`](https://github.com/LazyAutomatar/RuleForge/releases/latest/download/RuleForge-win-x64.zip) | Extract the complete ZIP to a folder and run `RuleForge.exe` (CLI included as `RuleForge.Cli.exe`). |
 | **macOS** | Apple Silicon (M1 and later) | [`RuleForge-osx-arm64.zip`](https://github.com/LazyAutomatar/RuleForge/releases/latest/download/RuleForge-osx-arm64.zip) | Drag `RuleForge.app` into Applications, then follow *How to install on macOS.txt* in the ZIP (the app is not notarised, so the first launch needs one Terminal command). |
 | **macOS** | Intel | [`RuleForge-osx-x64.zip`](https://github.com/LazyAutomatar/RuleForge/releases/latest/download/RuleForge-osx-x64.zip) | Same as Apple Silicon. |
-| **Linux** | x64 | [`RuleForge-linux-x64.tar.gz`](https://github.com/LazyAutomatar/RuleForge/releases/latest/download/RuleForge-linux-x64.tar.gz) | Extract, then run `./RuleForge` in place, or `sudo ./install.sh` for a menu entry plus the `ruleforge` and `ruleforge-cli` commands. |
+| **Linux** | x64 | [`RuleForge-linux-x64.tar.gz`](https://github.com/LazyAutomatar/RuleForge/releases/latest/download/RuleForge-linux-x64.tar.gz) | Extract, then run `./RuleForge` in place, or `./install.sh` (no `sudo`) for a menu entry plus the `ruleforge` and `ruleforge-cli` commands. |
 | **Linux** | ARM64 | [`RuleForge-linux-arm64.tar.gz`](https://github.com/LazyAutomatar/RuleForge/releases/latest/download/RuleForge-linux-arm64.tar.gz) | Same as Linux x64. |
 
+By downloading or using RuleForge you agree to its [terms](EULA.txt).
+
 [View all available release packages and checksums](https://github.com/LazyAutomatar/RuleForge/releases)
+
+### Install on Linux
+
+1. Download `RuleForge-linux-x64.tar.gz` from the releases page (`RuleForge-linux-arm64.tar.gz` on ARM64, and use that name below).
+2. Extract the archive and run the installer (no `sudo` required):
+   ```bash
+   tar -xzf RuleForge-linux-x64.tar.gz
+   cd RuleForge
+   ./install.sh
+   ```
+3. Start the desktop app with `ruleforge` (or `~/.local/bin/ruleforge` if `~/.local/bin` is not in your `PATH`), or from your applications menu. The CLI tool is installed as `ruleforge-cli`.
+4. To update, extract the newer archive and run `./install.sh` again; your saved settings remain untouched.
+5. To uninstall without removing your saved data, run `~/.local/share/ruleforge-app/uninstall.sh` (or `./uninstall.sh` from the extracted folder).
+
+To install for every user, run `sudo ./install.sh`, and `sudo ./uninstall.sh` to remove it. Version 1.1.0 and older were always installed this way: update that copy with `sudo ./install.sh`, or remove it with `sudo ./uninstall.sh` before installing for your own user.
 
 ### System requirements
 
@@ -338,6 +360,6 @@ The check uses a single small manifest file, so it works behind most proxies and
 > [!TIP]
 > **Want to contribute or access the source code?** Connect with Yash on [LinkedIn](https://www.linkedin.com/in/yash-nalawde) to request repository access or collaborator authorization.
 
-[License agreement](EULA.txt) · [License summary](LICENSE.md) · [Changelog](CHANGELOG.md) · [LinkedIn](https://www.linkedin.com/in/yash-nalawde) · [Buy Me a Coffee](https://buymeacoffee.com/yashn0303)
+[License agreement](EULA.txt) · [License summary](LICENSE.md) · [Third-party notices](THIRD-PARTY-NOTICES.txt) · [Changelog](CHANGELOG.md) · [LinkedIn](https://www.linkedin.com/in/yash-nalawde) · [Buy Me a Coffee](https://buymeacoffee.com/yashn0303)
 
 *FortiGate and FortiOS are trademarks of Fortinet, Inc. Palo Alto Networks and PAN-OS are trademarks of Palo Alto Networks, Inc. RuleForge is an independent project.*

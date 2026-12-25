@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-12-25
+
+Installing this update means you agree to the new terms: https://github.com/LazyAutomatar/RuleForge/blob/main/EULA.txt
+
+A tidier window and a simpler Linux install. The same tables compile to the same output as in 1.1.0.
+
+### Fixed
+
+- Config import: secrets in comments written as `pre-shared-key: ...`, `passphrase=...`, `api_key=...` or `db_password=...` stayed readable in the tables and the output. They are now masked as `[REDACTED]`, like the other forms.
+
+### Changed
+
+- New logo in the program, the menu entry and the installer.
+- The menu button moved into the title bar. Pages no longer leave an empty strip beside it, also in a small window.
+- With **Palo Alto Networks** selected, **Panorama DG** and **SNAT interface** stay on one row at the default window size.
+- Linux: `./install.sh` installs for your own user under `~/.local` and no longer needs `sudo`. Run it from a newer package to update. `sudo ./install.sh` still installs for every user.
+- Linux: `./uninstall.sh` removes the app and keeps your settings.
+
+### Upgrade note
+
+- Linux: a copy that 1.1.0 or older installed with `sudo` stays in `/opt/ruleforge`. Either update it with `sudo ./install.sh`, or remove it with `sudo ./uninstall.sh` from the new package before you install for your own user.
+
+---
+
 ## [1.1.0] - 2026-12-15
 
 A review release: config import, PAN-OS output and the command-line tool no longer produce wrong rules without a word.
